@@ -11,7 +11,10 @@
  * }} HeartsGamedatas
  */
 
-
+/**
+ * @typedef {Object} PlayCardArgs
+ * @property {Card[]} playableCards
+ */
 
 /**
  *------
@@ -84,10 +87,7 @@ class PlayCard {
     /** @type {PlayCardArgs} */
     args;
 
-    /**
-     * @param {Game} game
-     * @param {Bga} bga
-     */
+
     constructor(game, bga) {
 
         this.game = game;
@@ -100,13 +100,14 @@ class PlayCard {
      * @param {PlayCardArgs} args 
      * @param {boolean} isCurrentPlayerActive 
      */
+
     onEnteringState(args, isCurrentPlayerActive) {
         this.bga.statusBar.setTitle(isCurrentPlayerActive ? 
             _('${you} must play a card') :
             _('${actplayer} Must play a card')
         );
-
         if (isCurrentPlayerActive) {
+            this.game.playerHand.setSelectionMode('single', args.playableCards);
             this.bga.statusBar.addActionButton(
                 _(' play a card'),
                 () => this.bga.actions.performAction("actPlayCard", {id: 1}),
@@ -120,7 +121,11 @@ class PlayCard {
      * @param {PlayCardArgs} args 
      * @param {boolean} isCurrentPlayerActive 
      */
-    onLeavingState(args, isCurrentPlayerActive) {
+    onLeavingState(args, isCurrentPlayerActive)
+    {
+        if (isCurrentPlayerActive) {
+            this.game.playerHand.setSelectionMode('none');
+        }
     }
 
     /**
@@ -165,7 +170,7 @@ export class Game {
         this.bga.states.register('PlayCard', this.PlayCard);
 
         // Uncomment the next line to show debug informations about state changes in the console. Remove before going to production!
-        // this.bga.states.logger = console.log;
+         this.bga.states.logger = console.log;
             
         // Here, you can init the global variables of your user interface
         // Example:

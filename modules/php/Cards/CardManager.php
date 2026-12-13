@@ -11,11 +11,12 @@ use Bga\Games\kamisoris\Game;
 final class CardLocation {
     public const DECK = 'deck';
     public const HAND = 'hand';
-
     private function __construct() {}
 }
 
 class CardManager {
+    const TRICK_SUIT = 'TrickSuit';
+
     /** @var ItemManager<Card> */
     public ItemManager $items;
 
@@ -78,5 +79,22 @@ class CardManager {
     public function getPlayerHand(int $playerNo): Collection
     {
         return $this->items->getItemsInLocation([CardLocation::HAND, $playerNo]);
+    }
+    /**
+     * @return Collection<Card>
+     */
+    public function getPlayableCards(int $playerNo): Collection {
+        // Get all data needed to check playable cards at the moment
+        $currentTrickSuit = $this->bga->globals->get(self::TRICK_SUIT, null);
+        $hand = $this->getPlayerHand($playerNo);
+
+        $playableCards = $hand->filter(fn($card) => $currentTrickSuit === null || $card->suit === $currentTrickSuit);
+
+        if (!$playableCards->isEmpty()) {
+            // we can play the required suit
+            return $playableCards;
+        }
+        // we can't, so play any card
+        return $hand;
     }
 }

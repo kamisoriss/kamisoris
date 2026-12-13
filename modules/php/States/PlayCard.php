@@ -26,14 +26,11 @@ class PlayCard extends GameState
      *
      * This method returns some additional information that is very specific to the `PlayerTurn` game state.
      */
-    public function getArgs(): array
-    {
-        // Get some values from the current game situation from the database.
-
+    public function getArgs(int $activePlayerNo): array {
         return [
-            "playableCardsIds" => [1, 2],
+            "playableCards" => $this->game->cardManager->getPlayableCards($activePlayerNo)->values(),
         ];
-    }    
+    }
 
     /**
      * Player action, example content.
@@ -43,7 +40,6 @@ class PlayCard extends GameState
      *
      * @throws UserException
      */
-    #[PossibleAction]
       #[PossibleAction]
          public function actPlayCard(int $id, int $activePlayerNo)
          {
