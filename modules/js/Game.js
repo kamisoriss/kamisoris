@@ -154,20 +154,16 @@ export class Game {
         this.bga.gameArea.getElement().insertAdjacentHTML('beforeend', `
             <div id="player-tables"></div>
         `);
-        
-        // Setting up player boards
-        Object.values(gamedatas.players).forEach(player => {
-            // example of setting up players boards
-            this.bga.playerPanels.getElement(player.id).insertAdjacentHTML('beforeend', `
-                <span id="energy-player-counter-${player.id}"></span> Energy
-            `);
-            const counter = new ebg.counter();
-            counter.create(`energy-player-counter-${player.id}`, {
-                value: player.energy,
-                playerCounter: 'energy',
-                playerId: player.id
-            });
 
+        // Setting up player zones
+        Object.values(gamedatas.players).forEach(player => {
+            const playerNo = this.bga.players.getPlayerNoById(Number(player.id));
+            document.getElementById('player-tables').insertAdjacentHTML('beforeend', `
+                <div id="player-${playerNo}-zone" class="player-table whiteblock">
+                    <strong>${this.bga.players.getFormattedPlayerName(Number(player.id))}</strong>
+                    <div>Played card goes here</div>
+                </div>
+            `);
             // example of adding a div for each player
             document.getElementById('player-tables').insertAdjacentHTML('beforeend', `
                 <div id="player-table-${player.id}">
