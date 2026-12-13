@@ -33,7 +33,7 @@
  * }} kamisorisGamedatas
  */
 /**
-* @typedef {Object} PlayerTurnArgs
+* @typedef {Object} PlayCardArgs
 * @property {number[]} playableCardsIds
 */
 
@@ -42,8 +42,8 @@
  * onEnteringState, onLeavingState and onPlayerActivationChange are predefined names that will be called by the framework.
  * When executing code in this state, you can access the args using this.args
  */
-class PlayerTurn {
-    /** @type {PlayerTurnArgs} */
+class PlayCard {
+    /** @type {PlayCardArgs} */
     args;
 
     /**
@@ -58,7 +58,7 @@ class PlayerTurn {
     /**
      * This method is called each time we are entering the game state. You can use this method to perform some user interface changes at this moment.
      * 
-     * @param {PlayerTurnArgs} args 
+     * @param {PlayCardArgs} args 
      * @param {boolean} isCurrentPlayerActive 
      */
     onEnteringState(args, isCurrentPlayerActive) {
@@ -68,7 +68,7 @@ class PlayerTurn {
         );
       
         if (isCurrentPlayerActive) {
-            const playableCardsIds = args.playableCardsIds; // returned by the PlayerTurn::getArgs
+            const playableCardsIds = args.playableCardsIds; // returned by the PlayCard::getArgs
 
             // Add test action buttons in the action status bar, simulating a card click:
             playableCardsIds.forEach(
@@ -82,7 +82,7 @@ class PlayerTurn {
     /**
      * This method is called each time we are leaving the game state. You can use this method to perform some user interface changes at this moment.
      * 
-     * @param {PlayerTurnArgs} args 
+     * @param {PlayCardArgs} args 
      * @param {boolean} isCurrentPlayerActive 
      */
     onLeavingState(args, isCurrentPlayerActive) {
@@ -93,7 +93,7 @@ class PlayerTurn {
      * on MULTIPLE_ACTIVE_PLAYER states, you may want to call this function in onEnteringState using `this.onPlayerActivationChange(args, isCurrentPlayerActive)` at the end of onEnteringState.
      * If your state is not a MULTIPLE_ACTIVE_PLAYER one, you can delete this function.
      * 
-     * @param {PlayerTurnArgs} args 
+     * @param {PlayCardArgs} args 
      * @param {boolean} isCurrentPlayerActive 
      */
     onPlayerActivationChange(args, isCurrentPlayerActive) {
@@ -123,8 +123,8 @@ export class Game {
         this.bga = bga;
 
         // Declare the State classes
-        this.playerTurn = new PlayerTurn(this, bga);
-        this.bga.states.register('PlayerTurn', this.playerTurn);
+        this.PlayCard = new PlayCard(this, bga);
+        this.bga.states.register('PlayCard', this.PlayCard);
 
         // Uncomment the next line to show debug informations about state changes in the console. Remove before going to production!
         // this.bga.states.logger = console.log;

@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 namespace Bga\Games\kamisoris;
 
-use Bga\Games\kamisoris\States\PlayerTurn;
+use Bga\Games\kamisoris\States\PlayCard;
 use Bga\GameFramework\Components\Counters\PlayerCounter;
 
 class Game extends \Bga\GameFramework\Table
@@ -193,7 +193,7 @@ class Game extends \Bga\GameFramework\Table
         // Activate first player once everything has been initialized and ready.
         $this->activeNextPlayer();
 
-        return PlayerTurn::class;
+        return PlayCard::class;
     }
 
     /*

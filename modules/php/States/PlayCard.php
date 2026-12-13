@@ -10,7 +10,7 @@ use Bga\GameFramework\States\PossibleAction;
 use Bga\GameFramework\UserException;
 use Bga\Games\kamisoris\Game;
 
-class PlayerTurn extends GameState
+class PlayCard extends GameState
 {
     function __construct(
         protected Game $game,

@@ -37,7 +37,7 @@ class NextPlayer extends \Bga\GameFramework\States\GameState
         if ($gameEnd) {
             return EndScore::class;
         } else {
-            return PlayerTurn::class;
+            return PlayCard::class;
         }
     }
 }
