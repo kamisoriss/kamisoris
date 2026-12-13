@@ -44,32 +44,12 @@ class PlayCard extends GameState
      * @throws UserException
      */
     #[PossibleAction]
-    public function actPlayCard(int $card_id, int $activePlayerId, array $args)
-    {
-        // check input values
-        $playableCardsIds = $args['playableCardsIds'];
-        if (!in_array($card_id, $playableCardsIds)) {
-            throw new UserException('Invalid card choice');
-        }
-
-        // Add your game logic to play a card here.
-        $card_name = Game::$CARD_TYPES[$card_id]['card_name'];
-
-        // Notify all players about the card played.
-        $this->bga->notify->all("cardPlayed", clienttranslate('${player_name} plays ${card_name}'), [
-            "player_id" => $activePlayerId,
-            "player_name" => $this->game->getPlayerNameById($activePlayerId), // remove this line if you uncomment notification decorator
-            "card_name" => $card_name, // remove this line if you uncomment notification decorator
-            "card_id" => $card_id,
-            "i18n" => ['card_name'], // remove this line if you uncomment notification decorator
-        ]);
-
-        // in this example, the player gains 1 points each time he plays a card
-        $this->bga->playerScore->inc($activePlayerId, 1);
-
-        // at the end of the action, move to the next state
-        return NextPlayer::class;
-    }
+      #[PossibleAction]
+         public function actPlayCard(int $id, int $activePlayerNo)
+         {
+          //   throw new UserException("actPlayCard called by player $activePlayerNo with id=$id");
+             return NextPlayer::class;
+         }
 
     /**
      * Player action, example content.
@@ -77,21 +57,7 @@ class PlayCard extends GameState
      * In this scenario, each time a player pass, this method will be called. This method is called directly
      * by the action trigger on the front side with `bgaPerformAction`.
      */
-    #[PossibleAction]
-    public function actPass(int $activePlayerId)
-    {
-        // Notify all players about the choice to pass.
-        $this->notify->all("pass", clienttranslate('${player_name} passes'), [
-            "player_id" => $activePlayerId,
-            "player_name" => $this->game->getPlayerNameById($activePlayerId), // remove this line if you uncomment notification decorator
-        ]);
 
-        // in this example, the player gains 1 energy each time he passes
-        $this->game->playerEnergy->inc($activePlayerId, 1);
-
-        // at the end of the action, move to the next state
-        return NextPlayer::class;
-    }
 
     /**
      * This method is called each time it is the turn of a player who has quit the game (= "zombie" player).
