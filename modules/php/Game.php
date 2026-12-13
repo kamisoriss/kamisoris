@@ -18,15 +18,12 @@ declare(strict_types=1);
 
 namespace Bga\Games\kamisoris;
 
+use Bga\Games\kamisoris\Cards\CardManager;
 use Bga\Games\kamisoris\States\PlayCard;
-use Bga\GameFramework\Components\Counters\PlayerCounter;
 
 class Game extends \Bga\GameFramework\Table
 {
-    public static array $CARD_TYPES;
-
-    public PlayerCounter $playerEnergy;
-
+    public CardManager $cardManager;
     /**
      * Your global variables labels:
      *
@@ -39,19 +36,7 @@ class Game extends \Bga\GameFramework\Table
     public function __construct()
     {
         parent::__construct();
-
-        $this->playerEnergy = $this->bga->counterFactory->createPlayerCounter('energy');
-
-        self::$CARD_TYPES = [
-            1 => [
-                "card_name" => clienttranslate('Troll'), // ...
-            ],
-            2 => [
-                "card_name" => clienttranslate('Goblin'), // ...
-            ],
-            // ...
-        ];
-
+        $this->cardManager = new CardManager($this);
         /* example of notification decorator.
         // automatically complete notification args when needed
         $this->bga->notify->addDecorator(function(string $message, array $args) {
@@ -134,8 +119,6 @@ class Game extends \Bga\GameFramework\Table
             ],
             $this->loadPlayersBasicInfos(),
         );
-        $this->playerEnergy->fillResult($result);
-
         // TODO: Gather all information about current game situation (visible by player $currentPlayerId).
 
         return $result;
@@ -147,8 +130,7 @@ class Game extends \Bga\GameFramework\Table
      */
     protected function setupNewGame($players, $options = [])
     {
-        $this->playerEnergy->initDb(array_keys($players), initialValue: 2);
-
+        $this->cardManager->initDb();
         // Set the colors of the players with HTML color code. The default below is red/green/blue/orange/brown. The
         // number of colors defined here must correspond to the maximum number of players allowed for the gams.
         $gameinfos = $this->getGameinfos();
@@ -187,9 +169,8 @@ class Game extends \Bga\GameFramework\Table
         // Dummy content.
         // $this->tableStats->init('table_teststat1', 0);
         // $this->playerStats->init('player_teststat1', 0);
-
-        // TODO: Setup the initial game situation here.
-
+        $this->cardManager->setup();
+        $this->cardManager->dealCards();
         // Activate first player once everything has been initialized and ready.
         $this->activeNextPlayer();
 
