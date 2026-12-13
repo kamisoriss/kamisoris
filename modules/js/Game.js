@@ -1,4 +1,19 @@
 /**
+ * @typedef {Object} Card
+ * @property {number} id
+ * @property {number} suit
+ * @property {number} value
+ */
+
+/**
+ * @typedef {Gamedatas<Player> & {
+ *     hand: Card[]
+ * }} HeartsGamedatas
+ */
+
+
+
+/**
  *------
  * BGA framework: Gregory Isabelli & Emmanuel Colin & BoardGameArena
  * kamisoris implementation : © <Your name here> <Your email address here>
@@ -42,6 +57,29 @@
  * onEnteringState, onLeavingState and onPlayerActivationChange are predefined names that will be called by the framework.
  * When executing code in this state, you can access the args using this.args
  */
+/** @type {typeof globalThis.BgaAnimations} */
+const BgaAnimations = await globalThis.importEsmLib('bga-animations', '1.x');
+/** @type {typeof globalThis.BgaCards} */
+const BgaCards = await globalThis.importEsmLib('bga-cards', '1.x');
+class CardManager extends BgaCards.Manager {
+
+    constructor(game) {
+        super({
+            animationManager: game.animationManager,
+            type: 'hearts-card',
+            setupFrontDiv: (card, div) => {
+                // (nx, ny) : indices in sprite
+                var nx = card.value - 2;
+                var ny = card.suit - 1;
+                div.style.backgroundPosition = `${nx * 100 / 12}% ${ny * 100 / 3}%`;
+            },
+            cardWidth: 84,
+            cardHeight: 117,
+            cardBorderRadius: '4px',
+            isCardVisible: (card) => !!card.suit,
+        });
+    }
+}
 class PlayCard {
     /** @type {PlayCardArgs} */
     args;
@@ -51,6 +89,7 @@ class PlayCard {
      * @param {Bga} bga
      */
     constructor(game, bga) {
+
         this.game = game;
         this.bga = bga;
     }
@@ -111,13 +150,16 @@ class PlayCard {
 }
 
 export class Game {
+
+    /** @type {CardManager} */
+    cardManager;
+
     /**
      * @param {Bga} bga
      */
     constructor(bga) {
         console.log('kamisoris constructor');
         this.bga = bga;
-
         // Declare the State classes
         this.PlayCard = new PlayCard(this, bga);
         this.bga.states.register('PlayCard', this.PlayCard);
@@ -147,6 +189,10 @@ export class Game {
      * @param {kamisorisGamedatas} gamedatas
      */
     setup(gamedatas) {
+        this.animationManager = new BgaAnimations.Manager({
+            animationsActive: () => this.bga.gameui.bgaAnimationsActive(),
+        });
+        this.cardManager = new CardManager(this);
         console.log("Starting game setup", gamedatas);
         this.gamedatas = gamedatas;
 
@@ -164,22 +210,17 @@ export class Game {
                     <div>Played card goes here</div>
                 </div>
             `);
-            // example of adding a div for each player
-            document.getElementById('player-tables').insertAdjacentHTML('beforeend', `
-                <div id="player-table-${player.id}">
-                    <strong>${player.name}</strong>
-                    <div>Player zone content goes here</div>
-                </div>
-            `);
         });
         // Display the player hand
         if (!this.bga.players.isCurrentPlayerSpectator()) {
             document.getElementById('player-tables').insertAdjacentHTML('afterend', `
                 <div class="player-hand whiteblock">
                     <strong>${_('Your hand')}</strong>
-                    <div>Hand cards goes here</div>
+                    <div id="myhand"></div>
                 </div>
             `);
+            this.playerHand = new BgaCards.HandStock(this.cardManager, document.getElementById('myhand'));
+            this.playerHand.addCards(gamedatas.hand);
         }
         
         // TODO: Set up your game interface here, according to "gamedatas"

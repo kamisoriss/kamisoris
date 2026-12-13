@@ -107,7 +107,7 @@ class Game extends \Bga\GameFramework\Table
      * - when the game starts
      * - when a player refreshes the game page (F5)
      */
-    protected function getAllDatas(int $currentPlayerId): array
+    protected function getAllDatas(int $currentPlayerNo): array
     {
         $result = [];
         // WARNING: We must only return information visible by the current player (using $currentPlayerId).
@@ -119,8 +119,9 @@ class Game extends \Bga\GameFramework\Table
             ],
             $this->loadPlayersBasicInfos(),
         );
-        // TODO: Gather all information about current game situation (visible by player $currentPlayerId).
-
+        if ($currentPlayerNo !== null) {
+            $result['hand'] = $this->cardManager->getPlayerHand($currentPlayerNo)->values();
+        }
         return $result;
     }
 

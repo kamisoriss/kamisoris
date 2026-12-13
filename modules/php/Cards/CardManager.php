@@ -5,6 +5,7 @@ namespace Bga\Games\kamisoris\Cards;
 
 use Bga\GameFramework\Components\ItemManager\ItemManager;
 use Bga\GameFramework\Components\ItemManager\ItemLocation;
+use Bga\GameFramework\Helpers\Collection;
 use Bga\Games\kamisoris\Game;
 
 final class CardLocation {
@@ -44,6 +45,7 @@ class CardManager {
      * Creates the 52 cards.
      */
     public function setup() {
+
         $cards = [];
         foreach ([1, 2, 3, 4] as $suit) { // spade, heart, diamond, club
             for ($value = 2; $value <= 14; $value++) { // 2, 3, 4, ... K, A
@@ -67,5 +69,14 @@ class CardManager {
             // give this player $cardsPerPlayer (from the shuffled deck to the player hand)
             $this->items->pickItems($cardsPerPlayer, [CardLocation::DECK], [CardLocation::HAND, $playerNo]);
         }
+    }
+
+    /**
+     * @param int $playerNo
+     * @return Collection
+     */
+    public function getPlayerHand(int $playerNo): Collection
+    {
+        return $this->items->getItemsInLocation([CardLocation::HAND, $playerNo]);
     }
 }

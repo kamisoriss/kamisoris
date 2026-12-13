@@ -8,3 +8,7 @@
 .player-table {
     padding: 10px;
 }
+.hearts-card .bga-cards_card-side {
+    background-image: url('img/cards.webp');
+    background-size: 1300% 400%;
+}
