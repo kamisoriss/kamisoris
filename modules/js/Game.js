@@ -172,6 +172,15 @@ export class Game {
                 </div>
             `);
         });
+        // Display the player hand
+        if (!this.bga.players.isCurrentPlayerSpectator()) {
+            document.getElementById('player-tables').insertAdjacentHTML('afterend', `
+                <div class="player-hand whiteblock">
+                    <strong>${_('Your hand')}</strong>
+                    <div>Hand cards goes here</div>
+                </div>
+            `);
+        }
         
         // TODO: Set up your game interface here, according to "gamedatas"
         
@@ -184,7 +193,7 @@ export class Game {
 
     ///////////////////////////////////////////////////
     //// Utility methods
-    
+
     /*
     
         Here, you can defines some utility methods that you can use everywhere in your javascript
