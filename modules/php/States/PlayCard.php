@@ -40,12 +40,31 @@ class PlayCard extends GameState
      *
      * @throws UserException
      */
+
       #[PossibleAction]
-         public function actPlayCard(int $id, int $activePlayerNo)
-         {
-             throw new UserException("actPlayCard called by player $activePlayerNo with id=$id");
-             return NextPlayer::class;
-         }
+      public function actPlayCard(int $id, int $activePlayerNo, array $args): string
+      {
+          // check if this is a possible move
+          $card = array_find($args['playableCards'], fn($possibleCard) => $possibleCard->id === $id);
+          if (!$card) {
+              throw new UserException(clienttranslate("Impossible move"));
+          }
+
+          // Let's play the card
+// Let's play the card
+          $this->game->cardManager->playCard($activePlayerNo, $card);
+
+// Notify all players
+          $this->bga->notify->all("cardPlayed", clienttranslate('${player_name} plays a card'), [
+              "player_id" => $this->game->getActivePlayerId(),
+              "player_name" => $this->game->getActivePlayerName(),
+              "player_no" => $activePlayerNo,
+              "card" => $card,
+          ]);
+
+// Then, go to the next state
+          return NextPlayer::class;
+      }
 
     /**
      * Player action, example content.
@@ -59,21 +78,19 @@ class PlayCard extends GameState
      * This method is called each time it is the turn of a player who has quit the game (= "zombie" player).
      * You can do whatever you want in order to make sure the turn of this player ends appropriately
      * (ex: play a random card).
-     * 
+     *
      * See more about Zombie Mode: https://en.doc.boardgamearena.com/Zombie_Mode
      *
      * Important: your zombie code will be called when the player leaves the game. This action is triggered
      * from the main site and propagated to the gameserver from a server, not from a browser.
      * As a consequence, there is no current player associated to this action. In your zombieTurn function,
-     * you must _never_ use `getCurrentPlayerId()` or `getCurrentPlayerName()`, 
+     * you must _never_ use `getCurrentPlayerId()` or `getCurrentPlayerName()`,
      * but use the $playerId passed in parameter and $this->game->getPlayerNameById($playerId) instead.
+     * @throws UserException
      */
-    function zombie(int $playerId) {
-        // Example of zombie level 0: return NextPlayer::class; or $this->actPass($playerId);
-
-        // Example of zombie level 1:
-        $args = $this->getArgs();
-        $zombieChoice = $this->getRandomZombieChoice($args['playableCardsIds']); // random choice over possible moves
-        return $this->actPlayCard($zombieChoice, $playerId, $args); // this function will return the transition to the next state
+    function zombie(int $playerNo, array $args): string
+    {
+        $zombieChoice = $this->getRandomZombieChoice($args['playableCards']);
+        return $this->actPlayCard($zombieChoice->id, $playerNo, $args);
     }
 }

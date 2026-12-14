@@ -9,13 +9,15 @@ use Bga\GameFramework\Helpers\Collection;
 use Bga\Games\kamisoris\Game;
 
 final class CardLocation {
-    public const DECK = 'deck';
-    public const HAND = 'hand';
+    public const string DECK = 'deck';
+    public const string HAND = 'hand';
+    const string PLAYED = 'played';
+
     private function __construct() {}
 }
 
 class CardManager {
-    const TRICK_SUIT = 'TrickSuit';
+    const string TRICK_SUIT = 'TrickSuit';
 
     /** @var ItemManager<Card> */
     public ItemManager $items;
@@ -32,6 +34,8 @@ class CardManager {
             locations: [
                 new ItemLocation(CardLocation::DECK),
                 new ItemLocation(CardLocation::HAND),
+                new ItemLocation(CardLocation::PLAYED),
+
             ],
         );
     }
@@ -96,5 +100,19 @@ class CardManager {
         }
         // we can't, so play any card
         return $hand;
+
+    }
+    /**
+     * Play a card and update the trick suit if necessary
+     *
+     * @param int $playerNo
+     * @param Card $card
+     */
+    public function playCard(int $playerNo, Card $card): void {
+        $this->items->moveItem($card, [CardLocation::PLAYED, $playerNo]);
+
+        if ($this->bga->globals->get(self::TRICK_SUIT, null) === null) {
+            $this->bga->globals->set(self::TRICK_SUIT, $card->suit);
+        }
     }
 }
