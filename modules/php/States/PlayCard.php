@@ -55,12 +55,12 @@ class PlayCard extends GameState
           $this->game->cardManager->playCard($activePlayerNo, $card);
 
 // Notify all players
-          $this->bga->notify->all("cardPlayed", clienttranslate('${player_name} plays a card'), [
-              "player_id" => $this->game->getActivePlayerId(),
-              "player_name" => $this->game->getActivePlayerName(),
-              "player_no" => $activePlayerNo,
-              "card" => $card,
+          $this->bga->notify->all("playedCard", clienttranslate('${player_name} plays a ${card_name}'), [
+              'playerNo' => $activePlayerNo,
+              'player_name' => $this->game->getActivePlayerName(),
+              'card' => $card,
           ]);
+
 
 // Then, go to the next state
           return NextPlayer::class;

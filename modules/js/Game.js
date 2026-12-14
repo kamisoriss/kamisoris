@@ -152,6 +152,7 @@ class PlayCard {
     }
 }
 export class Game {
+    playedCards = [];
 
     /** @type {CardManager} */
     cardManager;
@@ -165,7 +166,6 @@ export class Game {
         // Declare the State classes
         this.PlayCard = new PlayCard(this, bga);
         this.bga.states.register('PlayCard', this.PlayCard);
-
         // Uncomment the next line to show debug informations about state changes in the console. Remove before going to production!
          this.bga.states.logger = console.log;
             
@@ -199,9 +199,13 @@ export class Game {
         this.gamedatas = gamedatas;
 
         // Example to add a div on the game area
+        // Example to add a div on the game area
         this.bga.gameArea.getElement().insertAdjacentHTML('beforeend', `
             <div id="player-tables"></div>
         `);
+
+        // Initialisation du tableau qui contiendra les zones de cartes jouées
+        this.playedCards = [];
 
         // Setting up player zones
         Object.values(gamedatas.players).forEach(player => {
@@ -209,10 +213,28 @@ export class Game {
             document.getElementById('player-tables').insertAdjacentHTML('beforeend', `
                 <div id="player-${playerNo}-zone" class="player-table whiteblock">
                     <strong>${this.bga.players.getFormattedPlayerName(Number(player.id))}</strong>
-                    <div>Played card goes here</div>
+                    <div id="player-${playerNo}-played-card" class="played-card"></div>
                 </div>
             `);
+            /**
+             * @typedef {Object} Card
+             * @property {number} id
+             * @property {number} locationArg
+             * @property {number} suit
+             * @property {number} value
+             */
+
+            /**
+             * @typedef {Gamedatas<Player> & {
+             *     hand: Card[]
+             *     playedCards: Card[]
+             * }} HeartsGamedatas
+             */
+            this.playedCards[playerNo] = new BgaCards.LineStock(this.cardManager, document.getElementById(`player-${playerNo}-played-card`));
+            this.playedCards[playerNo].addCards(gamedatas.playedCards.filter(card => card.locationArg === playerNo));
+
         });
+
         // Display the player hand
         if (!this.bga.players.isCurrentPlayerSpectator()) {
             document.getElementById('player-tables').insertAdjacentHTML('afterend', `
@@ -263,15 +285,20 @@ export class Game {
         // automatically listen to the notifications, based on the `notif_xxx` function on this class. 
         // Uncomment the logger param to see debug information in the console about notifications.
         this.bga.notifications.setupPromiseNotifications({
-            // logger: console.log
+            logger: console.log
         });
     }
-    
-    // TODO: from this point and below, you can write your game notifications handling methods
-
-    async notif_cardPlayed(args) {
-        // Retire la carte de la main du joueur qui l'a jouée (ou de la carte visible)
-        await this.playerHand.removeCard(args.card);
+    /**
+     * Place the played card on the player zone.
+     *
+     * @param {Object} args Notification data sent by the playedDisc notification.
+     * @param {number} args.playerNo Player who played the card.
+     * @param {Card} args.card the played card.
+     * @returns {Promise<void>}
+     */
+    async notif_playedCard(args)
+    {
+        await this.playedCards[args.playerNo].addCard(args.card);
     }
 
 }

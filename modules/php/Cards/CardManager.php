@@ -103,6 +103,12 @@ class CardManager {
 
     }
     /**
+     * @return Collection<Card>
+     */
+    public function getPlayedCards(): Collection {
+        return $this->items->getItemsInLocation([CardLocation::PLAYED]);
+    }
+    /**
      * Play a card and update the trick suit if necessary
      *
      * @param int $playerNo

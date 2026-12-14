@@ -20,7 +20,28 @@ namespace Bga\Games\kamisoris;
 
 use Bga\Games\kamisoris\Cards\CardManager;
 use Bga\Games\kamisoris\States\PlayCard;
+const SUITS = [
+    1 => '♠',
+    2 => '♥',
+    3 => '♣',
+    4 => '♦',
+];
 
+const VALUES = [
+    2 => '2',
+    3 => '3',
+    4 => '4',
+    5 => '5',
+    6 => '6',
+    7 => '7',
+    8 => '8',
+    9 => '9',
+    10 => '10',
+    11 => 'J',
+    12 => 'Q',
+    13 => 'K',
+    14 => 'A'
+];
 class Game extends \Bga\GameFramework\Table
 {
     public CardManager $cardManager;
@@ -37,23 +58,20 @@ class Game extends \Bga\GameFramework\Table
     {
         parent::__construct();
         $this->cardManager = new CardManager($this);
-        /* example of notification decorator.
-        // automatically complete notification args when needed
-        $this->bga->notify->addDecorator(function(string $message, array $args) {
-            if (isset($args['player_id']) && !isset($args['player_name']) && str_contains($message, '${player_name}')) {
-                $args['player_name'] = $this->getPlayerNameById($args['player_id']);
+        $this->bga->notify->addDecorator(function (string $message, array $args) {
+            if (isset($args['playerNo']) && !isset($args['player_name']) && str_contains($message, '${player_name}')) {
+                $args['player_name'] = $this->getPlayerNameById($this->getPlayerIdByNo($args['playerNo']));
             }
-        
-            if (isset($args['card_id']) && !isset($args['card_name']) && str_contains($message, '${card_name}')) {
-                $args['card_name'] = self::$CARD_TYPES[$args['card_id']]['card_name'];
-                $args['i18n'][] = ['card_name'];
+
+            if (isset($args['card']) && !isset($args['card_name']) && str_contains($message, '${card_name}')) {
+                $args['card_name'] = SUITS[$args['card']->suit] . VALUES[$args['card']->value];
             }
-            
+
             return $args;
-        });*/
+        });
     }
 
-    /**
+        /**
      * Compute and return the current game progression.
      *
      * The number returned must be an integer between 0 and 100.
@@ -111,7 +129,7 @@ class Game extends \Bga\GameFramework\Table
     {
         $result = [];
         // WARNING: We must only return information visible by the current player (using $currentPlayerId).
-
+        $result['playedCards'] = $this->cardManager->getPlayedCards()->values();
         $result["players"] = array_map(
             static fn (array $player): array => [
                 "id" => (int)$player["player_id"],
