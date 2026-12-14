@@ -140,20 +140,17 @@ class PlayCard {
     }
 
     /**
-     * @param {number} card_id 
+     * When the player clicks on a card in their hand.
+     *
+     * @param {Card} card
      */
-    onCardClick(card_id) {
-        console.log('onCardClick', card_id);
-
-        this.bga.actions.performAction("actPlayCard", { 
-            card_id,
-        }).then(() =>  {                
-            // What to do after the server call if it succeeded
-            // (most of the time, nothing, as the game will react to notifs / change of state instead, so you can delete the `then`)
-        });        
+    onPlayCard(card) {
+        if (!this.args.playableCards.find(c => c.id === card.id)) {
+            return;
+        }
+        this.bga.actions.performAction("actPlayCard", { id: card.id });
     }
 }
-
 export class Game {
 
     /** @type {CardManager} */
@@ -227,7 +224,8 @@ export class Game {
             this.playerHand = new BgaCards.HandStock(this.cardManager, document.getElementById('myhand'));
             this.playerHand.addCards(gamedatas.hand);
         }
-        
+        this.playerHand.onCardClick = card => this.bga.states.getCurrentMainStateClass().onPlayCard?.(card);
+
         // TODO: Set up your game interface here, according to "gamedatas"
         
 

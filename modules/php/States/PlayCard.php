@@ -43,7 +43,7 @@ class PlayCard extends GameState
       #[PossibleAction]
          public function actPlayCard(int $id, int $activePlayerNo)
          {
-          //   throw new UserException("actPlayCard called by player $activePlayerNo with id=$id");
+             throw new UserException("actPlayCard called by player $activePlayerNo with id=$id");
              return NextPlayer::class;
          }
 

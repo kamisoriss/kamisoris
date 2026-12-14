@@ -3,7 +3,7 @@
   <component name="WebServers">
     <option name="servers">
       <webServer id="70ead740-63fb-42c3-a066-3c4b7b69e3fb" name="BGA">
-        <fileTransfer accessType="SFTP" host="sftp.studio.boardgamearena.com" port="22" sshConfigId="78070e25-912a-4512-94db-9030ea8d95dc" sshConfig="kamisoris@sftp.studio.boardgamearena.com:22 key" keyPair="true">
+        <fileTransfer accessType="SFTP" host="sftp.studio.boardgamearena.com" port="22" sshConfigId="78070e25-912a-4512-94db-9030ea8d95dc" sshConfig="kamisoris@sftp.studio.boardgamearena.com:22 password">
           <advancedOptions>
             <advancedOptions dataProtectionLevel="Private" keepAliveTimeout="0" passiveMode="true" shareSSLContext="true" />
           </advancedOptions>
