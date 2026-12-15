@@ -151,44 +151,6 @@ class PlayCard {
         this.bga.actions.performAction("actPlayCard", { id: card.id });
     }
 }
-class GiveCards {
-    /**
-     * @param {GiveCards} game
-     * @param {Bga} bga
-     */
-    constructor(game, bga) {
-        this.game = game;
-        this.bga = bga;
-    }
-
-        onPlayerActivationChange(args, isCurrentPlayerActive) {
-            this.bga.statusBar.setTitle(isCurrentPlayerActive ?
-                _('${you} must choose 3 cards to give to the player on your left') :
-                _('All players must choose 3 cards to give to the player on their left')
-            );
-
-            if (this.game.playerHand) {
-                this.game.playerHand.setSelectionMode(isCurrentPlayerActive ? 'multiple' : 'none');
-                if (isCurrentPlayerActive) {
-                    this.button = this.bga.statusBar.addActionButton(
-                        _('Give the 3 selected cards'),
-                        () => this.bga.actions.performAction('actGiveCards', {ids: this.game.playerHand.getSelection().map(card => card.id)}),
-                        {disabled: this.game.playerHand.getSelection().length !== 3}
-                    );
-                }
-            }
-    }
-    /**
-     * When the player selects cards in their hand.
-     *
-     * @param {Card[]} selectedCards
-     */
-    onCardSelectionChange(selectedCards) {
-        if (this.button) {
-            this.button.disabled = selectedCards.length !== 3;
-        }
-    }
-}
 export class Game {
     playedCards = [];
 
@@ -204,9 +166,6 @@ export class Game {
         // Declare the State classes
         this.PlayCard = new PlayCard(this, bga);
         this.bga.states.register('PlayCard', this.PlayCard);
-        this.GiveCards = new GiveCards(this, bga);
-        this.bga.states.register('GiveCards', this.GiveCards);
-
         // Uncomment the next line to show debug informations about state changes in the console. Remove before going to production!
          this.bga.states.logger = console.log;
             
@@ -247,7 +206,7 @@ export class Game {
 
         // Initialisation du tableau qui contiendra les zones de cartes jouées
         this.playedCards = [];
-        this.voids = [];
+
         // Setting up player zones
         Object.values(gamedatas.players).forEach(player => {
             const playerNo = this.bga.players.getPlayerNoById(Number(player.id));
@@ -271,11 +230,11 @@ export class Game {
              *     playedCards: Card[]
              * }} HeartsGamedatas
              */
-            this.voids[playerNo] = new BgaCards.VoidStock(this.cardManager, document.querySelector(`#player-${playerNo}-zone strong`));
             this.playedCards[playerNo] = new BgaCards.LineStock(this.cardManager, document.getElementById(`player-${playerNo}-played-card`));
             this.playedCards[playerNo].addCards(gamedatas.playedCards.filter(card => card.locationArg === playerNo));
 
         });
+
         // Display the player hand
         if (!this.bga.players.isCurrentPlayerSpectator()) {
             document.getElementById('player-tables').insertAdjacentHTML('afterend', `
@@ -286,9 +245,8 @@ export class Game {
             `);
             this.playerHand = new BgaCards.HandStock(this.cardManager, document.getElementById('myhand'));
             this.playerHand.addCards(gamedatas.hand);
-            this.playerHand.onCardClick = card => this.bga.states.getCurrentMainStateClass().onPlayCard?.(card);
-            this.playerHand.onSelectionChange = selectedCards => this.bga.states.getCurrentMainStateClass().onCardSelectionChange?.(selectedCards);
         }
+        this.playerHand.onCardClick = card => this.bga.states.getCurrentMainStateClass().onPlayCard?.(card);
 
         // TODO: Set up your game interface here, according to "gamedatas"
         
@@ -342,44 +300,5 @@ export class Game {
     {
         await this.playedCards[args.playerNo].addCard(args.card);
     }
-    /**
-     * Remove the played cards
-     *
-     * @param {Object} args Notification data sent by the endTrick notification.
-     * @param {number} args.playerNo Player who played the card.
-     * @returns {Promise<void>}
-     */
-    async notif_endTrick(args) {
-        const winnerZone = document.getElementById(`player-${args.playerNo}-zone`);
 
-        winnerZone.classList.add('trick-winner');
-
-        await this.bga.gameui.wait(1000);
-
-        const trickCards = [];
-        this.playedCards.forEach(playedCardStock => trickCards.push(...playedCardStock.getCards()));
-        await this.voids[args.playerNo].addCards(trickCards, { fromPlaceholder: 'off', toPlaceholder: 'off', });
-        winnerZone.classList.remove('trick-winner');
-    }
-    /**
-     * Set the new hand.
-     *
-     * @param {Object} args Notification data sent by the dealtCards notification.
-     * @param {Card[]} args.hand the new hand.
-     * @returns {Promise<void>}
-     *//**
-     * Set the new hand.
-     *
-     * @param {Object} args Notification data sent by the dealtCards notification.
-     * @param {Card[]} args.hand the new hand.
-     * @returns {Promise<void>}
-     */
-    async notif_dealtCards(args) {
-        if (args.hand) {
-            await this.playerHand.addCards(args.hand);
-        }
-    }
-    async notif_giveCards(args) {
-        await this.playerHand.removeCards(args.cards);
-    }
 }

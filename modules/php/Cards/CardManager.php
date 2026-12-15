@@ -12,16 +12,24 @@ use Bga\GameFramework\SystemException;
 final class CardLocation {
     public const string DECK = 'deck';
     public const string HAND = 'hand';
+<<<<<<< Updated upstream
     public const string PLAYED = 'played';
     public const string CAPTURED = 'captured';
     public const string TEMPORARY = 'temporary';
+=======
+    const string PLAYED = 'played';
+>>>>>>> Stashed changes
 
     private function __construct() {}
 }
 
+<<<<<<< Updated upstream
 
 class CardManager
 {
+=======
+class CardManager {
+>>>>>>> Stashed changes
     const string TRICK_SUIT = 'TrickSuit';
 
     /** @var ItemManager<Card> */
@@ -41,8 +49,11 @@ class CardManager
                 new ItemLocation(CardLocation::DECK),
                 new ItemLocation(CardLocation::HAND),
                 new ItemLocation(CardLocation::PLAYED),
+<<<<<<< Updated upstream
                 new ItemLocation(CardLocation::CAPTURED),
                 new ItemLocation(CardLocation::TEMPORARY),
+=======
+>>>>>>> Stashed changes
 
             ],
         );
@@ -119,6 +130,7 @@ class CardManager
         return $hand;
 
     }
+<<<<<<< Updated upstream
 
     /**
      * @return Collection<Card>
@@ -128,19 +140,32 @@ class CardManager
         return $this->items->getItemsInLocation([CardLocation::PLAYED]);
     }
 
+=======
+    /**
+     * @return Collection<Card>
+     */
+    public function getPlayedCards(): Collection {
+        return $this->items->getItemsInLocation([CardLocation::PLAYED]);
+    }
+>>>>>>> Stashed changes
     /**
      * Play a card and update the trick suit if necessary
      *
      * @param int $playerNo
      * @param Card $card
      */
+<<<<<<< Updated upstream
     public function playCard(int $playerNo, Card $card): void
     {
+=======
+    public function playCard(int $playerNo, Card $card): void {
+>>>>>>> Stashed changes
         $this->items->moveItem($card, [CardLocation::PLAYED, $playerNo]);
 
         if ($this->bga->globals->get(self::TRICK_SUIT, null) === null) {
             $this->bga->globals->set(self::TRICK_SUIT, $card->suit);
         }
+<<<<<<< Updated upstream
     }
 
     /**
@@ -218,5 +243,7 @@ class CardManager
 
         $this->activateRoundFirstPlayer();
         return $passedCards;
+=======
+>>>>>>> Stashed changes
     }
 }

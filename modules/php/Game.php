@@ -22,7 +22,10 @@ use Bga\GameFramework\Actions\Debug;
 use Bga\Games\kamisoris\Cards\CardLocation;
 use Bga\Games\kamisoris\Cards\CardManager;
 use Bga\Games\kamisoris\States\PlayCard;
+<<<<<<< Updated upstream
 use Bga\Games\kamisoris\States\GiveCards;
+=======
+>>>>>>> Stashed changes
 const SUITS = [
     1 => '♠',
     2 => '♥',
@@ -61,12 +64,16 @@ class Game extends \Bga\GameFramework\Table
     {
         parent::__construct();
         $this->cardManager = new CardManager($this);
+<<<<<<< Updated upstream
         $this->bga->playerScore->setUseNo(true);
         $this->bga->notify->setUseNo(true);
         $this->bga->notify->alwaysMergePrivate();
         $this->bga->playerStats->setUseNo(true);
         $this->bga->notify->addDecorator(function (string $message, array $args)
         {
+=======
+        $this->bga->notify->addDecorator(function (string $message, array $args) {
+>>>>>>> Stashed changes
             if (isset($args['playerNo']) && !isset($args['player_name']) && str_contains($message, '${player_name}')) {
                 $args['player_name'] = $this->getPlayerNameById($this->getPlayerIdByNo($args['playerNo']));
             }
