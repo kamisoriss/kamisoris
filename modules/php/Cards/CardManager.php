@@ -14,6 +14,7 @@ final class CardLocation {
     public const string HAND = 'hand';
     public const string PLAYED = 'played';
     public const string CAPTURED = 'captured';
+    public const string TEMPORARY = 'temporary';
 
     private function __construct() {}
 }
@@ -41,6 +42,7 @@ class CardManager
                 new ItemLocation(CardLocation::HAND),
                 new ItemLocation(CardLocation::PLAYED),
                 new ItemLocation(CardLocation::CAPTURED),
+                new ItemLocation(CardLocation::TEMPORARY),
 
             ],
         );
@@ -196,5 +198,25 @@ class CardManager
     private function activateRoundFirstPlayer(): void {
         $firstPlayerCard = $this->items->getItemsInLocation(CardLocation::HAND)->find(fn($card) => $card->suit === 3 && $card->value === 2);
         $this->game->gamestate->changeActivePlayer($this->game->getPlayerIdByNo($firstPlayerCard->locationArg));
+    }
+    /**
+     * @param Collection<Card> $cards
+     */
+    public function moveCardsToTemporary(Collection $cards, int $forPlayerNo): void {
+        $this->items->moveItems($cards, [CardLocation::TEMPORARY, $forPlayerNo]);
+    }
+    public function passTemporaryCards(): array
+    {
+        $playerNos = array_values(array_map(fn($player) => (int)$player['player_no'], $this->game->loadPlayersBasicInfos()));
+
+        $passedCards = [];
+        foreach ($playerNos as $playerNo) {
+            $temporaryCards = $this->items->getItemsInLocation([CardLocation::TEMPORARY, $playerNo]);
+            $this->items->moveItems($temporaryCards, [CardLocation::HAND, $playerNo]);
+            $passedCards[$playerNo] = $temporaryCards;
+        }
+
+        $this->activateRoundFirstPlayer();
+        return $passedCards;
     }
 }

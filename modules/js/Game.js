@@ -151,6 +151,44 @@ class PlayCard {
         this.bga.actions.performAction("actPlayCard", { id: card.id });
     }
 }
+class GiveCards {
+    /**
+     * @param {GiveCards} game
+     * @param {Bga} bga
+     */
+    constructor(game, bga) {
+        this.game = game;
+        this.bga = bga;
+    }
+
+        onPlayerActivationChange(args, isCurrentPlayerActive) {
+            this.bga.statusBar.setTitle(isCurrentPlayerActive ?
+                _('${you} must choose 3 cards to give to the player on your left') :
+                _('All players must choose 3 cards to give to the player on their left')
+            );
+
+            if (this.game.playerHand) {
+                this.game.playerHand.setSelectionMode(isCurrentPlayerActive ? 'multiple' : 'none');
+                if (isCurrentPlayerActive) {
+                    this.button = this.bga.statusBar.addActionButton(
+                        _('Give the 3 selected cards'),
+                        () => this.bga.actions.performAction('actGiveCards', {ids: this.game.playerHand.getSelection().map(card => card.id)}),
+                        {disabled: this.game.playerHand.getSelection().length !== 3}
+                    );
+                }
+            }
+    }
+    /**
+     * When the player selects cards in their hand.
+     *
+     * @param {Card[]} selectedCards
+     */
+    onCardSelectionChange(selectedCards) {
+        if (this.button) {
+            this.button.disabled = selectedCards.length !== 3;
+        }
+    }
+}
 export class Game {
     playedCards = [];
 
@@ -166,6 +204,9 @@ export class Game {
         // Declare the State classes
         this.PlayCard = new PlayCard(this, bga);
         this.bga.states.register('PlayCard', this.PlayCard);
+        this.GiveCards = new GiveCards(this, bga);
+        this.bga.states.register('GiveCards', this.GiveCards);
+
         // Uncomment the next line to show debug informations about state changes in the console. Remove before going to production!
          this.bga.states.logger = console.log;
             
@@ -235,18 +276,6 @@ export class Game {
             this.playedCards[playerNo].addCards(gamedatas.playedCards.filter(card => card.locationArg === playerNo));
 
         });
-
-        // Display the player hand
-        if (!this.bga.players.isCurrentPlayerSpectator()) {
-            document.getElementById('player-tables').insertAdjacentHTML('afterend', `
-                <div class="player-hand whiteblock">
-                    <strong>${_('Your hand')}</strong>
-                    <div id="myhand"></div>
-                </div>
-            `);
-            this.playerHand = new BgaCards.HandStock(this.cardManager, document.getElementById('myhand'));
-            this.playerHand.addCards(gamedatas.hand);
-        }
         // Display the player hand
         if (!this.bga.players.isCurrentPlayerSpectator()) {
             document.getElementById('player-tables').insertAdjacentHTML('afterend', `
@@ -258,6 +287,7 @@ export class Game {
             this.playerHand = new BgaCards.HandStock(this.cardManager, document.getElementById('myhand'));
             this.playerHand.addCards(gamedatas.hand);
             this.playerHand.onCardClick = card => this.bga.states.getCurrentMainStateClass().onPlayCard?.(card);
+            this.playerHand.onSelectionChange = selectedCards => this.bga.states.getCurrentMainStateClass().onCardSelectionChange?.(selectedCards);
         }
 
         // TODO: Set up your game interface here, according to "gamedatas"
@@ -348,5 +378,8 @@ export class Game {
         if (args.hand) {
             await this.playerHand.addCards(args.hand);
         }
+    }
+    async notif_giveCards(args) {
+        await this.playerHand.removeCards(args.cards);
     }
 }

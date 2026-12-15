@@ -22,6 +22,7 @@ use Bga\GameFramework\Actions\Debug;
 use Bga\Games\kamisoris\Cards\CardLocation;
 use Bga\Games\kamisoris\Cards\CardManager;
 use Bga\Games\kamisoris\States\PlayCard;
+use Bga\Games\kamisoris\States\GiveCards;
 const SUITS = [
     1 => '♠',
     2 => '♥',
@@ -154,8 +155,7 @@ class Game extends \Bga\GameFramework\Table
     protected function setupNewGame($players, $options = [])
     {
         $this->cardManager->initDb();
-        $this->bga->tableStats->init(['rounds'], 0);
-        $this->bga->playerStats->init(['getQueenOfSpades', 'getHeart', 'getNoPoints'], 0);
+
         // Set the colors of the players with HTML color code. The default below is red/green/blue/orange/brown. The
         // number of colors defined here must correspond to the maximum number of players allowed for the gams.
         $gameinfos = $this->getGameinfos();
@@ -184,7 +184,8 @@ class Game extends \Bga\GameFramework\Table
 
         $this->reattributeColorsBasedOnPreferences($players, $gameinfos["player_colors"]);
         $this->reloadPlayersBasicInfos();
-
+        $this->bga->tableStats->init(['rounds'], 0);
+        $this->bga->playerStats->init(['getQueenOfSpades', 'getHeart', 'getNoPoints'], 0);
         // Init global values with their initial values.
 
         // Init game statistics.
@@ -197,7 +198,7 @@ class Game extends \Bga\GameFramework\Table
         $this->cardManager->setup();
         $this->cardManager->dealCards();
 
-        return PlayCard::class;
+        return GiveCards::class;
     }
 
     #[Debug(reload: true)]
