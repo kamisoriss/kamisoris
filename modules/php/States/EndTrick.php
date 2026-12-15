@@ -36,6 +36,9 @@ class EndTrick extends \Bga\GameFramework\States\GameState {
         if ($points !== 0) {
             $this->bga->playerScore->inc($playerNo, $points); // this will update the JS counter automatically
         }
+        if ($this->game->cardManager->getPlayerHand($playerNo)->isEmpty()) {
+            return EndRound::class;
+        }
         return PlayCard::class;
     }
 }

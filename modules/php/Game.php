@@ -18,6 +18,8 @@ declare(strict_types=1);
 
 namespace Bga\Games\kamisoris;
 
+use Bga\GameFramework\Actions\Debug;
+use Bga\Games\kamisoris\Cards\CardLocation;
 use Bga\Games\kamisoris\Cards\CardManager;
 use Bga\Games\kamisoris\States\PlayCard;
 const SUITS = [
@@ -59,7 +61,8 @@ class Game extends \Bga\GameFramework\Table
         parent::__construct();
         $this->cardManager = new CardManager($this);
         $this->bga->playerScore->setUseNo(true);
-
+        $this->bga->notify->setUseNo(true);
+        $this->bga->notify->alwaysMergePrivate();
         $this->bga->notify->addDecorator(function (string $message, array $args)
         {
             if (isset($args['playerNo']) && !isset($args['player_name']) && str_contains($message, '${player_name}')) {
@@ -128,7 +131,7 @@ class Game extends \Bga\GameFramework\Table
      * - when the game starts
      * - when a player refreshes the game page (F5)
      */
-    protected function getAllDatas(int $currentPlayerNo): array
+    protected function getAllDatas(?int $currentPlayerNo): array
     {
         $result = [];
         // WARNING: We must only return information visible by the current player (using $currentPlayerId).
@@ -199,13 +202,13 @@ class Game extends \Bga\GameFramework\Table
         return PlayCard::class;
     }
 
-    /*
-    Example of a debug function that moves a card of the given type into a player's hand. This assumes $this->cards is an ItemManager.
-    public function debug_setCardInHand(int $cardType, int $playerId) {
-        $card = $this->cards->getItemsByFieldName('type', $cardType, limit: 1)->first();
-        if ($card !== null) {
-            $this->cards->moveItem($card, ['hand', $playerId]);
+    #[Debug(reload: true)]
+    public function debug_almostEmptyHand() {
+        $playerNos = array_values(array_map(fn($player) => (int)$player['player_no'], $this->loadPlayersBasicInfos()));
+
+        foreach ($playerNos as $playerNo) {
+            $hand = $this->cardManager->getPlayerHand($playerNo);
+            $this->cardManager->items->moveItems($hand->slice(1), CardLocation::DECK);
         }
     }
-    */
 }

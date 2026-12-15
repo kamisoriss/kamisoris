@@ -19,7 +19,8 @@ final class CardLocation {
 }
 
 
-class CardManager {
+class CardManager
+{
     const string TRICK_SUIT = 'TrickSuit';
 
     /** @var ItemManager<Card> */
@@ -29,7 +30,8 @@ class CardManager {
 
     function __construct(
         protected Game $game,
-    ) {
+    )
+    {
         $this->bga = $game->bga;
 
         $this->items = $this->bga->itemManagerFactory->createItemManager(
@@ -47,13 +49,16 @@ class CardManager {
     /**
      * Create the table for the items, based on the item class #[Item].
      */
-    public function initDb(): void {
+    public function initDb(): void
+    {
         $this->items->initDb();
     }
+
     /**
      * Creates the 52 cards.
      */
-    public function setup() {
+    public function setup()
+    {
 
         $cards = [];
         foreach ([1, 2, 3, 4] as $suit) { // spade, heart, diamond, club
@@ -70,14 +75,17 @@ class CardManager {
     /**
      * Deal cards to player hands.
      */
-    public function dealCards() {
+    public function dealCards()
+    {
         $playerNos = array_values(array_map(fn($player) => (int)$player['player_no'], $this->game->loadPlayersBasicInfos()));
         $cardsPerPlayer = intdiv($this->items->countItemsInLocation(CardLocation::DECK), count($playerNos));
 
+        $dealtCards = [];
         foreach ($playerNos as $playerNo) {
             // give this player $cardsPerPlayer (from the shuffled deck to the player hand)
-            $this->items->pickItems($cardsPerPlayer, [CardLocation::DECK], [CardLocation::HAND, $playerNo]);
+            $dealtCards[$playerNo] = $this->items->pickItems($cardsPerPlayer, [CardLocation::DECK], [CardLocation::HAND, $playerNo]);
         }
+        return $dealtCards;
     }
 
     /**
@@ -88,10 +96,12 @@ class CardManager {
     {
         return $this->items->getItemsInLocation([CardLocation::HAND, $playerNo]);
     }
+
     /**
      * @return Collection<Card>
      */
-    public function getPlayableCards(int $playerNo): Collection {
+    public function getPlayableCards(int $playerNo): Collection
+    {
         // Get all data needed to check playable cards at the moment
         $currentTrickSuit = $this->bga->globals->get(self::TRICK_SUIT, null);
         $hand = $this->getPlayerHand($playerNo);
@@ -106,31 +116,37 @@ class CardManager {
         return $hand;
 
     }
+
     /**
      * @return Collection<Card>
      */
-    public function getPlayedCards(): Collection {
+    public function getPlayedCards(): Collection
+    {
         return $this->items->getItemsInLocation([CardLocation::PLAYED]);
     }
+
     /**
      * Play a card and update the trick suit if necessary
      *
      * @param int $playerNo
      * @param Card $card
      */
-    public function playCard(int $playerNo, Card $card): void {
+    public function playCard(int $playerNo, Card $card): void
+    {
         $this->items->moveItem($card, [CardLocation::PLAYED, $playerNo]);
 
         if ($this->bga->globals->get(self::TRICK_SUIT, null) === null) {
             $this->bga->globals->set(self::TRICK_SUIT, $card->suit);
         }
     }
+
     /**
      * Capture the trick and let its winner lead the next one.
      *
      * @return array{int, int} Winner's player number and penalty points.
      */
-    public function endTrick(): array {
+    public function endTrick(): array
+    {
         $cards = $this->getPlayedCards();
         $trickSuit = $this->bga->globals->get(self::TRICK_SUIT, null);
         $winnerCard = null;
@@ -145,18 +161,24 @@ class CardManager {
                 $points++;
             } elseif ($card->suit === 1 && $card->value === 12) {
                 $points += 13;
+            }}
+
+
+            if ($winnerCard === null) {
+                throw new SystemException('Cannot end a trick without a card of the led suit and its player.');
             }
+
+            $playerNo = $winnerCard->locationArg;
+            $this->items->moveItems($cards, [CardLocation::CAPTURED, $playerNo]);
+            $this->bga->globals->delete(self::TRICK_SUIT);
+            $this->game->gamestate->changeActivePlayer($this->game->getPlayerIdByNo($playerNo));
+
+            return [$playerNo, $points];
         }
 
-        if ($winnerCard === null) {
-            throw new SystemException('Cannot end a trick without a card of the led suit and its player.');
-        }
-
-        $playerNo = $winnerCard->locationArg;
-        $this->items->moveItems($cards, [CardLocation::CAPTURED, $playerNo]);
-        $this->bga->globals->delete(self::TRICK_SUIT);
-        $this->game->gamestate->changeActivePlayer($this->game->getPlayerIdByNo($playerNo));
-
-        return [$playerNo, $points];
+    public function resetDeck()
+    {
+        $this->items->moveAllItemsInLocation(null, "deck");
+        $this->items->shuffle('deck');
     }
 }

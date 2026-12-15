@@ -247,7 +247,18 @@ export class Game {
             this.playerHand = new BgaCards.HandStock(this.cardManager, document.getElementById('myhand'));
             this.playerHand.addCards(gamedatas.hand);
         }
-        this.playerHand.onCardClick = card => this.bga.states.getCurrentMainStateClass().onPlayCard?.(card);
+        // Display the player hand
+        if (!this.bga.players.isCurrentPlayerSpectator()) {
+            document.getElementById('player-tables').insertAdjacentHTML('afterend', `
+                <div class="player-hand whiteblock">
+                    <strong>${_('Your hand')}</strong>
+                    <div id="myhand"></div>
+                </div>
+            `);
+            this.playerHand = new BgaCards.HandStock(this.cardManager, document.getElementById('myhand'));
+            this.playerHand.addCards(gamedatas.hand);
+            this.playerHand.onCardClick = card => this.bga.states.getCurrentMainStateClass().onPlayCard?.(card);
+        }
 
         // TODO: Set up your game interface here, according to "gamedatas"
         
@@ -319,5 +330,23 @@ export class Game {
         this.playedCards.forEach(playedCardStock => trickCards.push(...playedCardStock.getCards()));
         await this.voids[args.playerNo].addCards(trickCards, { fromPlaceholder: 'off', toPlaceholder: 'off', });
         winnerZone.classList.remove('trick-winner');
+    }
+    /**
+     * Set the new hand.
+     *
+     * @param {Object} args Notification data sent by the dealtCards notification.
+     * @param {Card[]} args.hand the new hand.
+     * @returns {Promise<void>}
+     *//**
+     * Set the new hand.
+     *
+     * @param {Object} args Notification data sent by the dealtCards notification.
+     * @param {Card[]} args.hand the new hand.
+     * @returns {Promise<void>}
+     */
+    async notif_dealtCards(args) {
+        if (args.hand) {
+            await this.playerHand.addCards(args.hand);
+        }
     }
 }
