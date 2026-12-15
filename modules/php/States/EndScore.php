@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bga\Games\kamisoris\States;
 
+use Bga\GameFramework\GameResult\GameResult;
 use Bga\GameFramework\StateType;
 use Bga\Games\kamisoris\Game;
 
@@ -26,9 +27,9 @@ class EndScore extends \Bga\GameFramework\States\GameState
      *
      * The onEnteringState method of state `EndScore` is called just before the end of the game.
      */
-    public function onEnteringState() {
+    public function onEnteringState(): GameResult
+    {
         // Here, we would compute scores if they are not updated live, and compute average statistics
 
-        return ST_END_GAME;
-    }
+        return GameResult::individualRanking(reverseScore: true);    }
 }
