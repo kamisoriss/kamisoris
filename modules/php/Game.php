@@ -63,6 +63,7 @@ class Game extends \Bga\GameFramework\Table
         $this->bga->playerScore->setUseNo(true);
         $this->bga->notify->setUseNo(true);
         $this->bga->notify->alwaysMergePrivate();
+        $this->bga->playerStats->setUseNo(true);
         $this->bga->notify->addDecorator(function (string $message, array $args)
         {
             if (isset($args['playerNo']) && !isset($args['player_name']) && str_contains($message, '${player_name}')) {
@@ -153,6 +154,8 @@ class Game extends \Bga\GameFramework\Table
     protected function setupNewGame($players, $options = [])
     {
         $this->cardManager->initDb();
+        $this->bga->tableStats->init(['rounds'], 0);
+        $this->bga->playerStats->init(['getQueenOfSpades', 'getHeart', 'getNoPoints'], 0);
         // Set the colors of the players with HTML color code. The default below is red/green/blue/orange/brown. The
         // number of colors defined here must correspond to the maximum number of players allowed for the gams.
         $gameinfos = $this->getGameinfos();

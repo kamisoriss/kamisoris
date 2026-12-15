@@ -79,7 +79,7 @@ class CardManager
     {
         $playerNos = array_values(array_map(fn($player) => (int)$player['player_no'], $this->game->loadPlayersBasicInfos()));
         $cardsPerPlayer = intdiv($this->items->countItemsInLocation(CardLocation::DECK), count($playerNos));
-
+        $this->bga->tableStats->inc('rounds', 1);
         $dealtCards = [];
         foreach ($playerNos as $playerNo) {
             // give this player $cardsPerPlayer (from the shuffled deck to the player hand)
@@ -145,12 +145,12 @@ class CardManager
      *
      * @return array{int, int} Winner's player number and penalty points.
      */
-    public function endTrick(): array
-    {
+    public function endTrick(): array {
         $cards = $this->getPlayedCards();
         $trickSuit = $this->bga->globals->get(self::TRICK_SUIT, null);
         $winnerCard = null;
-        $points = 0;
+        $capturedHeartCount = 0;
+        $capturedQueenOfSpadesCount = 0;
 
         foreach ($cards as $card) {
             if ($card->suit === $trickSuit && ($winnerCard === null || $card->value > $winnerCard->value)) {
@@ -158,23 +158,31 @@ class CardManager
             }
 
             if ($card->suit === 2) {
-                $points++;
+                $capturedHeartCount++;
             } elseif ($card->suit === 1 && $card->value === 12) {
-                $points += 13;
-            }}
-
-
-            if ($winnerCard === null) {
-                throw new SystemException('Cannot end a trick without a card of the led suit and its player.');
+                $capturedQueenOfSpadesCount++;
             }
-
-            $playerNo = $winnerCard->locationArg;
-            $this->items->moveItems($cards, [CardLocation::CAPTURED, $playerNo]);
-            $this->bga->globals->delete(self::TRICK_SUIT);
-            $this->game->gamestate->changeActivePlayer($this->game->getPlayerIdByNo($playerNo));
-
-            return [$playerNo, $points];
         }
+
+        if ($winnerCard === null) {
+            throw new SystemException('Cannot end a trick without a card of the led suit and its player.');
+        }
+
+        $playerNo = $winnerCard->locationArg;
+        $this->items->moveItems($cards, [CardLocation::CAPTURED, $playerNo]);
+        $this->bga->globals->delete(self::TRICK_SUIT);
+        $this->game->gamestate->changeActivePlayer($this->game->getPlayerIdByNo($playerNo));
+
+        $points = $capturedQueenOfSpadesCount * 13 + $capturedHeartCount;
+        if ($capturedQueenOfSpadesCount === 0 && $capturedHeartCount === 0) {
+            $this->bga->playerStats->inc('getNoPoints', 1, $playerNo);
+        } else {
+            $this->bga->playerStats->inc('getQueenOfSpades', $capturedQueenOfSpadesCount, $playerNo);
+            $this->bga->playerStats->inc('getHeart', $capturedHeartCount, $playerNo);
+        }
+
+        return [$playerNo, $points];
+    }
 
     public function resetDeck()
     {
