@@ -86,11 +86,8 @@ class Game extends \Bga\GameFramework\Table
      *
      * @return int
      */
-    public function getGameProgression()
-    {
-        // TODO: compute and return the game progression
-
-        return 0;
+    public function getGameProgression() {
+        return $this->bga->playerScore->getMax();
     }
 
     /**
