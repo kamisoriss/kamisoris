@@ -34,10 +34,11 @@ class NextPlayer extends \Bga\GameFramework\States\GameState
 
         // Go to another gamestate
         $gameEnd = false; // Here, we would detect if the game is over to make the appropriate transition
-        if ($gameEnd) {
-            return EndScore::class;
+        if ($this->game->cardManager->getPlayedCards()->count() === $this->game->getPlayerCount()) {
+            return EndTrick::class;
         } else {
             return PlayCard::class;
         }
+
     }
 }

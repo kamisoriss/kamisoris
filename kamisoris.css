@@ -16,3 +16,6 @@
     min-width: 84px;
     min-height: 117px;
 }
+.trick-winner {
+    outline: 3px solid gold;
+}

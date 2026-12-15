@@ -206,7 +206,7 @@ export class Game {
 
         // Initialisation du tableau qui contiendra les zones de cartes jouées
         this.playedCards = [];
-
+        this.voids = [];
         // Setting up player zones
         Object.values(gamedatas.players).forEach(player => {
             const playerNo = this.bga.players.getPlayerNoById(Number(player.id));
@@ -230,6 +230,7 @@ export class Game {
              *     playedCards: Card[]
              * }} HeartsGamedatas
              */
+            this.voids[playerNo] = new BgaCards.VoidStock(this.cardManager, document.querySelector(`#player-${playerNo}-zone strong`));
             this.playedCards[playerNo] = new BgaCards.LineStock(this.cardManager, document.getElementById(`player-${playerNo}-played-card`));
             this.playedCards[playerNo].addCards(gamedatas.playedCards.filter(card => card.locationArg === playerNo));
 
@@ -300,5 +301,23 @@ export class Game {
     {
         await this.playedCards[args.playerNo].addCard(args.card);
     }
+    /**
+     * Remove the played cards
+     *
+     * @param {Object} args Notification data sent by the endTrick notification.
+     * @param {number} args.playerNo Player who played the card.
+     * @returns {Promise<void>}
+     */
+    async notif_endTrick(args) {
+        const winnerZone = document.getElementById(`player-${args.playerNo}-zone`);
 
+        winnerZone.classList.add('trick-winner');
+
+        await this.bga.gameui.wait(1000);
+
+        const trickCards = [];
+        this.playedCards.forEach(playedCardStock => trickCards.push(...playedCardStock.getCards()));
+        await this.voids[args.playerNo].addCards(trickCards, { fromPlaceholder: 'off', toPlaceholder: 'off', });
+        winnerZone.classList.remove('trick-winner');
+    }
 }

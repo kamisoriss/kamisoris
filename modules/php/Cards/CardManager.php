@@ -7,14 +7,17 @@ use Bga\GameFramework\Components\ItemManager\ItemManager;
 use Bga\GameFramework\Components\ItemManager\ItemLocation;
 use Bga\GameFramework\Helpers\Collection;
 use Bga\Games\kamisoris\Game;
+use Bga\GameFramework\SystemException;
 
 final class CardLocation {
     public const string DECK = 'deck';
     public const string HAND = 'hand';
-    const string PLAYED = 'played';
+    public const string PLAYED = 'played';
+    public const string CAPTURED = 'captured';
 
     private function __construct() {}
 }
+
 
 class CardManager {
     const string TRICK_SUIT = 'TrickSuit';
@@ -35,6 +38,7 @@ class CardManager {
                 new ItemLocation(CardLocation::DECK),
                 new ItemLocation(CardLocation::HAND),
                 new ItemLocation(CardLocation::PLAYED),
+                new ItemLocation(CardLocation::CAPTURED),
 
             ],
         );
@@ -120,5 +124,39 @@ class CardManager {
         if ($this->bga->globals->get(self::TRICK_SUIT, null) === null) {
             $this->bga->globals->set(self::TRICK_SUIT, $card->suit);
         }
+    }
+    /**
+     * Capture the trick and let its winner lead the next one.
+     *
+     * @return array{int, int} Winner's player number and penalty points.
+     */
+    public function endTrick(): array {
+        $cards = $this->getPlayedCards();
+        $trickSuit = $this->bga->globals->get(self::TRICK_SUIT, null);
+        $winnerCard = null;
+        $points = 0;
+
+        foreach ($cards as $card) {
+            if ($card->suit === $trickSuit && ($winnerCard === null || $card->value > $winnerCard->value)) {
+                $winnerCard = $card;
+            }
+
+            if ($card->suit === 2) {
+                $points++;
+            } elseif ($card->suit === 1 && $card->value === 12) {
+                $points += 13;
+            }
+        }
+
+        if ($winnerCard === null) {
+            throw new SystemException('Cannot end a trick without a card of the led suit and its player.');
+        }
+
+        $playerNo = $winnerCard->locationArg;
+        $this->items->moveItems($cards, [CardLocation::CAPTURED, $playerNo]);
+        $this->bga->globals->delete(self::TRICK_SUIT);
+        $this->game->gamestate->changeActivePlayer($this->game->getPlayerIdByNo($playerNo));
+
+        return [$playerNo, $points];
     }
 }

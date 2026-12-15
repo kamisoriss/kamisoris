@@ -1285,7 +1285,8 @@ declare namespace BgaCards {
         protected maxY: number;
         protected lastHandWidth: number;
         protected emptyHandDiv: HTMLElement | null;
-        constructor(manager: Manager<T>, element: HTMLElement, settings: HandStockSettings<T>);
+
+        constructor(manager: BgaCards.Manager<T>, element: HTMLElement);
         /**
          * Triggered after card order is changed, when setting a new sort function.
          */
