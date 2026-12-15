@@ -196,8 +196,6 @@ class Game extends \Bga\GameFramework\Table
         // $this->playerStats->init('player_teststat1', 0);
         $this->cardManager->setup();
         $this->cardManager->dealCards();
-        // Activate first player once everything has been initialized and ready.
-        $this->activeNextPlayer();
 
         return PlayCard::class;
     }

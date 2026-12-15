@@ -85,6 +85,7 @@ class CardManager
             // give this player $cardsPerPlayer (from the shuffled deck to the player hand)
             $dealtCards[$playerNo] = $this->items->pickItems($cardsPerPlayer, [CardLocation::DECK], [CardLocation::HAND, $playerNo]);
         }
+        $this->activateRoundFirstPlayer();
         return $dealtCards;
     }
 
@@ -188,5 +189,12 @@ class CardManager
     {
         $this->items->moveAllItemsInLocation(null, "deck");
         $this->items->shuffle('deck');
+    }
+    /**
+     * Make the owner of the 2♣ the first player
+     */
+    private function activateRoundFirstPlayer(): void {
+        $firstPlayerCard = $this->items->getItemsInLocation(CardLocation::HAND)->find(fn($card) => $card->suit === 3 && $card->value === 2);
+        $this->game->gamestate->changeActivePlayer($this->game->getPlayerIdByNo($firstPlayerCard->locationArg));
     }
 }
