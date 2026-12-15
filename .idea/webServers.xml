@@ -2,12 +2,8 @@
 <project version="4">
   <component name="WebServers">
     <option name="servers">
-      <webServer id="70ead740-63fb-42c3-a066-3c4b7b69e3fb" name="BGA">
-<<<<<<< Updated upstream
-        <fileTransfer accessType="SFTP" host="sftp.studio.boardgamearena.com" port="22" sshConfigId="78070e25-912a-4512-94db-9030ea8d95dc" sshConfig="kamisoris@sftp.studio.boardgamearena.com:22 password">
-=======
-        <fileTransfer accessType="SFTP" host="sftp.studio.boardgamearena.com" port="22" sshConfigId="740f4d4d-49a1-4235-85aa-d4101c33761d" sshConfig="kamisoris@sftp.studio.boardgamearena.com:22 password">
->>>>>>> Stashed changes
+      <webServer id="996cf1f0-fdfe-43c8-b475-7dd5653a9ebb" name="bga'">
+        <fileTransfer accessType="SFTP" host="sftp.studio.boardgamearena.com" port="22" sshConfigId="7da16894-879c-451b-a864-083e79424c18" sshConfig="kamisoris@sftp.studio.boardgamearena.com:22 password">
           <advancedOptions>
             <advancedOptions dataProtectionLevel="Private" keepAliveTimeout="0" passiveMode="true" shareSSLContext="true" />
           </advancedOptions>

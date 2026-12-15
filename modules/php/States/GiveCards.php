@@ -30,7 +30,8 @@ class GiveCards extends GameState {
             throw new UserException("Some of these cards don't exist or are not in your hand");
         }
 
-        $nextPlayer = $this->game->getPlayerNoAfter($currentPlayerNo);
+        $nextPlayerId = $this->game->getPlayerAfter($this->game->getPlayerIdByNo($currentPlayerNo));
+        $nextPlayer = (int)$this->game->getPlayerNoById($nextPlayerId);
 
         $this->game->cardManager->moveCardsToTemporary($cards, $nextPlayer);
 
@@ -42,8 +43,10 @@ class GiveCards extends GameState {
         ]);
 
         // Make this player inactive now
-        // (and tell the state machine to use the transition returned by "takeCards" if all players are now inactive
-        $this->game->gamestate->setPlayerNonMultiactive($this->game->getPlayerIdByNo($currentPlayerNo), PlayCard::class);
+        $this->game->gamestate->setPlayerNonMultiactive(
+            $this->game->getPlayerIdByNo($currentPlayerNo),
+            [$this, 'takeCards']
+        );
     }
     function takeCards() {
         $passedCards = $this->game->cardManager->passTemporaryCards();

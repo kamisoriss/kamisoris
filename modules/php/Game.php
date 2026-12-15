@@ -22,10 +22,7 @@ use Bga\GameFramework\Actions\Debug;
 use Bga\Games\kamisoris\Cards\CardLocation;
 use Bga\Games\kamisoris\Cards\CardManager;
 use Bga\Games\kamisoris\States\PlayCard;
-<<<<<<< Updated upstream
 use Bga\Games\kamisoris\States\GiveCards;
-=======
->>>>>>> Stashed changes
 const SUITS = [
     1 => '♠',
     2 => '♥',
@@ -64,16 +61,12 @@ class Game extends \Bga\GameFramework\Table
     {
         parent::__construct();
         $this->cardManager = new CardManager($this);
-<<<<<<< Updated upstream
         $this->bga->playerScore->setUseNo(true);
         $this->bga->notify->setUseNo(true);
         $this->bga->notify->alwaysMergePrivate();
         $this->bga->playerStats->setUseNo(true);
         $this->bga->notify->addDecorator(function (string $message, array $args)
         {
-=======
-        $this->bga->notify->addDecorator(function (string $message, array $args) {
->>>>>>> Stashed changes
             if (isset($args['playerNo']) && !isset($args['player_name']) && str_contains($message, '${player_name}')) {
                 $args['player_name'] = $this->getPlayerNameById($this->getPlayerIdByNo($args['playerNo']));
             }
@@ -205,16 +198,25 @@ class Game extends \Bga\GameFramework\Table
         $this->cardManager->setup();
         $this->cardManager->dealCards();
 
-        return GiveCards::class;
+        return $this->redirectToNewRound(); // ✅ Au lieu de return GiveCards::class;
+
     }
 
     #[Debug(reload: true)]
-    public function debug_almostEmptyHand() {
+    public function debug_almostEmptyHand(): void
+    {
         $playerNos = array_values(array_map(fn($player) => (int)$player['player_no'], $this->loadPlayersBasicInfos()));
 
         foreach ($playerNos as $playerNo) {
             $hand = $this->cardManager->getPlayerHand($playerNo);
             $this->cardManager->items->moveItems($hand->slice(1), CardLocation::DECK);
         }
+    }
+    public function isPassingCardsVariantActivated(): bool {
+        return boolval($this->bga->tableOptions->get(101));
+    }
+    public function redirectToNewRound(): string
+    {
+        return $this->isPassingCardsVariantActivated() ? GiveCards::class : PlayCard::class;
     }
 }

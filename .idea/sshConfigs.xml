@@ -2,11 +2,7 @@
 <project version="4">
   <component name="SshConfigs">
     <configs>
-<<<<<<< Updated upstream
-      <sshConfig authType="PASSWORD" connectionConfig="{}" host="sftp.studio.boardgamearena.com" id="78070e25-912a-4512-94db-9030ea8d95dc" port="22" nameFormat="DESCRIPTIVE" sshBackendLibrary="SSHJ" username="kamisoris" useOpenSSHConfig="true" />
-=======
-      <sshConfig authType="PASSWORD" connectionConfig="{}" host="sftp.studio.boardgamearena.com" id="740f4d4d-49a1-4235-85aa-d4101c33761d" port="22" nameFormat="DESCRIPTIVE" sshBackendLibrary="SSHJ" username="kamisoris" useOpenSSHConfig="true" />
->>>>>>> Stashed changes
+      <sshConfig authType="PASSWORD" connectionConfig="{}" host="sftp.studio.boardgamearena.com" id="7da16894-879c-451b-a864-083e79424c18" port="22" nameFormat="DESCRIPTIVE" sshBackendLibrary="SSHJ" username="kamisoris" useOpenSSHConfig="true" />
     </configs>
   </component>
 </project>

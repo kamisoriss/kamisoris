@@ -38,6 +38,6 @@ class EndRound extends \Bga\GameFramework\States\GameState {
             '_private' => $private
         ]);
 
-        return PlayCard::class;
+        return $this->game->redirectToNewRound();
     }
 }
